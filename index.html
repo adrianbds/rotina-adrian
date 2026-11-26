@@ -227,11 +227,11 @@ function aula(d, n){
   return {id:d+"-aula"+n, nome:"Videoaula 0"+n+" (vídeo ~9 min + slide)", disc:d,
           a:[["Assistir", noCurso(CURSO[d], MOD_VIDEO[d][n-1])], ["Slide", pdf(SLIDE[d][n-1])]]};
 }
-/* so a Live 01 esta no Moodle (conferido em 03/11/2026); as outras seguem no YouTube */
-/* as 5 lives estao num bloco so do Moodle (conferido em 05/11/2026); 04 e 05 ainda vao ser ao vivo, as 19h */
+/* as 5 lives estao num bloco so do Moodle (conferido em 05/11/2026) */
+/* as 04 e 05 eram ao vivo em 17/11 e 24/11: as duas datas ja passaram, entao todas viraram gravacao (26/11/2026) */
 var LIVE_DURA = ["58 min","1h17","1h19"];
 function live(n){
-  var nome = n >= 4 ? "Live 0"+n+" — AO VIVO às 19h (perdeu? assiste a gravação)" : "Live 0"+n+" gravada ("+LIVE_DURA[n-1]+")";
+  var nome = "Live 0"+n+" gravada" + (LIVE_DURA[n-1] ? " ("+LIVE_DURA[n-1]+")" : " — assista no YouTube");
   return {id:"pln-live"+n, nome:nome, disc:"pln", a:[["Assistir", YT+LIVE_PLN[n-1]], ["No Moodle", noCurso(CURSO.pln, 4445316)]]};
 }
 /* "Apresentação da disciplina": video curto + slide, fica antes da Unidade 01 */
@@ -249,84 +249,84 @@ var LICOES = [
   [42006,"Yes! — parte 2"],[42007,"Yes! — parte 3"],
   [42008,"Revisão da Unidade 1"],[42009,"Quiz da Unidade 1"]
 ];
-/* 2 licoes por semana, a partir da semana 1 */
-function ingles(n){
+/* 2 licoes por semana; a semana 1 comeca na quinta, entao os dias dela vem pelo engDias */
+function ingles(n, dias){
+  dias = dias || {l1:"seg", l2:"qua", pratica:"qua", live:"sab"};
   function li(idx, slot){
     var l = LICOES[idx], id = "en"+n+"-licao"+slot;
     if (l) return {id:id, nome:"Lição: "+l[1], disc:"oe", a:[["Começar", licao(l[0])]]};
     return {id:id, nome:"Próxima lição (Unidade 2)", disc:"oe", a:[["Abrir", OE+"/#lp2-lesson-carousel"]]};
   }
-  var aoVivo = {id:"en"+n+"-live", nome:"Aula ao vivo em grupo — escolha um horário", disc:"oe", a:[["Abrir", OE+"/#lp2-live-class-carousel"]]};
-  var k = (n-1)*2;
-  return {
-    seg:[ li(k, 1) ],
-    qua:[ li(k+1, 2),
-          {id:"en"+n+"-pratica", nome:"Prática de pronúncia — clique no card “Em andamento”", disc:"oe", a:[["Abrir", OE+"/#lp2-practice-section"]]} ],
-    sab:[ aoVivo ]
-  };
+  var k = (n-1)*2, out = {};
+  function poe(dia, t){ (out[dia] = out[dia] || []).push(t); }
+  poe(dias.l1, li(k, 1));
+  poe(dias.l2, li(k+1, 2));
+  poe(dias.pratica, {id:"en"+n+"-pratica", nome:"Prática de pronúncia — clique no card “Em andamento”", disc:"oe", a:[["Abrir", OE+"/#lp2-practice-section"]]});
+  poe(dias.live, {id:"en"+n+"-live", nome:"Aula ao vivo em grupo — escolha um horário", disc:"oe", a:[["Abrir", OE+"/#lp2-live-class-carousel"]]});
+  return out;
 }
 
-/* recalibrado em 23/11/2026: Adrian comeca HOJE (seg 23/11) do zero, com as APAs como prioridade.
-   Semana 2 (23/11) vira a SEMANA DAS APAS: um passo por dia, enviar as 2 no sab 28/11 (prazo real 2/12).
-   Semana 3 (30/11) retoma as videoaulas e a A1. Semana 1 (16/11) aparece sozinha em "Ficou para tras".
-   Prazos intactos: APAs 2/12, A1 7/12, A2 14/12, provas 21/12. */
+/* recalibrado em 26/11/2026: o Adrian comeca HOJE (quinta, 26/11) do zero.
+   Nada fica para tras: a semana 1 (23/11) so tem de quinta a domingo, e tudo que estava
+   marcado para 16/11 a 25/11 foi redistribuido para a frente.
+   Prioridade 1: as 2 APAs, um pedaco por dia, ENVIADAS na terca 1/12 (prazo real qua 2/12).
+   Depois: IA 1-8 e Arquitetura 1-8 antes das atividades; A1 em 7/12, A2 em 14/12, provas em 21/12.
+   As 4 provas ficam na semana de 14/12, ate quinta 17/12 - 4 dias de folga antes do prazo. */
 var SEMANAS = [
-  {de:"2026-11-16", titulo:"Largada: boas-vindas, Introdução à IA 1 a 4 · Live 05 ao vivo", fac:{
-    seg:[{id:"i-agenda", nome:"Agenda semanal — horários das lives tira-dúvidas", disc:"intro", a:[["Abrir", url(3860238)]]},
-         {id:"i-boasvindas", nome:"Boas-vindas: 2 vídeos de apresentação do curso (1 min cada)", disc:"intro",
-          a:[["Vídeo 1", noCurso(CURSO.intro, 3860245)], ["Vídeo 2", noCurso(CURSO.intro, 3860247)]]},
-         apres("ia", 4207704, 4207705), aula("ia",1)],
-    ter:[aula("ia",2), aula("ia",3), live(5)],
-    qui:[aula("ia",4),
-         {id:"i-slides", nome:"Slides de introdução ao curso", disc:"intro", a:[["Abrir PDF", pdf(3860235)]]}],
-    sab:[{id:"ia-forum", nome:"Fórum: ler o tema e postar", disc:"ia", a:[["Postar", forum(4207733)]]},
-         {id:"ia-apostila", nome:"Apostila de Introdução à IA", disc:"ia", a:[["Abrir", url(4207702)], ["PDF", pdf(4207703)]]}]
-  }},
-  {de:"2026-11-23", titulo:"SEMANA DAS APAS: escrever e enviar as 2 (prazo qua 2/12) — um passo por dia", fac:{
-    seg:[{id:"apa-ler", nome:"Ler o enunciado das 2 APAs antes de começar", disc:"ia", a:[["APA de IA", verApa(4207732)], ["APA de Arquitetura", verApa(4205656)]]},
+  {de:"2026-11-23", titulo:"Começa hoje: as 2 APAs, um pedaço por dia (prazo qua 2/12)",
+   engDias:{l1:"qui", l2:"sab", pratica:"sab", live:"dom"}, fac:{
+    qui:[{id:"apa-ler", nome:"Ler o enunciado das 2 APAs antes de começar", disc:"ia", a:[["APA de IA", verApa(4207732)], ["APA de Arquitetura", verApa(4205656)]]},
          {id:"apa-arq-p1", nome:"APA Arquitetura — função de 6 peças: monitor, teclado, mouse, caixa de som, fonte, drive de DVD/CD", disc:"arq", prazo:"2026-12-02", a:[["Enunciado", verApa(4205656)], ["Apostila", pdf(4205627)]]}],
-    ter:[{id:"apa-arq-p2", nome:"APA Arquitetura — as 7 peças restantes (placa-mãe, processador, memória, placa de vídeo, placa de som, disco rígido, leitor) + o que é software com 2 exemplos", disc:"arq", prazo:"2026-12-02", a:[["Enunciado", verApa(4205656)]]},
-         live(4)],
-    qua:[{id:"apa-ia-req", nome:"APA IA — Definição de requisitos (com 2 funcionalidades extras) + Coleta e organização do FAQ", disc:"ia", prazo:"2026-12-02", a:[["Enunciado", verApa(4207732)], ["Apostila", url(4207702)]]}],
-    qui:[{id:"apa-ia-func", nome:"APA IA — Funcionamento com PLN + exemplo de pergunta fora da base + Personalidade do chatbot", disc:"ia", prazo:"2026-12-02", a:[["Enunciado", verApa(4207732)]]}],
-    sex:[{id:"apa-ia-faq", nome:"APA IA — montar o documento FAQ de 3 páginas sobre a empresa", disc:"ia", prazo:"2026-12-02", a:[["Enunciado", verApa(4207732)]]}],
-    sab:[{id:"apa-arq-env", nome:"Revisar e ENVIAR a APA de Arquitetura", disc:"arq", prazo:"2026-12-02", a:[["Enviar", enviarApa(4205656)]]},
-         {id:"apa-ia-env", nome:"Revisar e ENVIAR a APA de IA (anexar o FAQ)", disc:"ia", prazo:"2026-12-02", a:[["Enviar", enviarApa(4207732)]]}]
+    sex:[{id:"apa-arq-p2", nome:"APA Arquitetura — as 7 peças restantes (placa-mãe, processador, memória, placa de vídeo, placa de som, disco rígido, leitor) + o que é software com 2 exemplos", disc:"arq", prazo:"2026-12-02", a:[["Enunciado", verApa(4205656)]]}],
+    sab:[{id:"apa-ia-req", nome:"APA IA — Definição de requisitos (com 2 funcionalidades extras) + Coleta e organização do FAQ", disc:"ia", prazo:"2026-12-02", a:[["Enunciado", verApa(4207732)], ["Apostila", url(4207702)]]}],
+    dom:[{id:"apa-ia-func", nome:"APA IA — Funcionamento com PLN + exemplo de pergunta fora da base + Personalidade do chatbot", disc:"ia", prazo:"2026-12-02", a:[["Enunciado", verApa(4207732)]]}]
   }},
-  {de:"2026-11-30", titulo:"APAs entregues · retomar videoaulas (IA 5–8, Arquitetura 1–6) · A1 (prazo seg 7/12)", fac:{
-    seg:[aula("ia",5), aula("ia",6)],
-    ter:[aula("ia",7), aula("ia",8), live(1)],
-    qua:[apres("arq", 4205628, 4205629), aula("arq",1), aula("arq",2)],
-    qui:[aula("arq",3), aula("arq",4), aula("arq",5), aula("arq",6)],
-    sab:[{id:"arq-forum", nome:"Fórum: ler o tema e postar", disc:"arq", a:[["Postar", forum(4205657)]]},
-         {id:"a1-ia", nome:"A1 — Atividade de Estudo 01 de IA (aulas 1 a 4)", disc:"ia", prazo:"2026-12-07", a:[["Fazer", quiz(4207719)]]},
+  {de:"2026-11-30", titulo:"Enviar as APAs na terça · começar Introdução à IA e Arquitetura · A1 (prazo seg 7/12)", fac:{
+    seg:[{id:"apa-ia-faq", nome:"APA IA — montar o documento FAQ de 3 páginas sobre a empresa", disc:"ia", prazo:"2026-12-02", a:[["Enunciado", verApa(4207732)]]}],
+    ter:[{id:"apa-arq-env", nome:"Revisar e ENVIAR a APA de Arquitetura", disc:"arq", prazo:"2026-12-02", a:[["Enviar", enviarApa(4205656)]]},
+         {id:"apa-ia-env", nome:"Revisar e ENVIAR a APA de IA (anexar o FAQ)", disc:"ia", prazo:"2026-12-02", a:[["Enviar", enviarApa(4207732)]]}],
+    qua:[{id:"i-boasvindas", nome:"Boas-vindas: 2 vídeos de apresentação do curso (1 min cada)", disc:"intro",
+          a:[["Vídeo 1", noCurso(CURSO.intro, 3860245)], ["Vídeo 2", noCurso(CURSO.intro, 3860247)]]},
+         apres("ia", 4207704, 4207705), aula("ia",1), aula("ia",2)],
+    qui:[aula("ia",3), aula("ia",4), live(1)],
+    sex:[apres("arq", 4205628, 4205629), aula("arq",1), aula("arq",2)],
+    sab:[aula("arq",3), aula("arq",4),
+         {id:"ia-forum", nome:"Fórum: ler o tema e postar", disc:"ia", a:[["Postar", forum(4207733)]]}],
+    dom:[{id:"a1-ia", nome:"A1 — Atividade de Estudo 01 de IA (aulas 1 a 4)", disc:"ia", prazo:"2026-12-07", a:[["Fazer", quiz(4207719)]]},
          {id:"a1-arq", nome:"A1 — Atividade de Estudo 01 de Arquitetura (aulas 1 a 4)", disc:"arq", prazo:"2026-12-07", a:[["Fazer", quiz(4205643)]]}]
   }},
-  {de:"2026-12-07", titulo:"Arquitetura 7 e 8 · Lives 02 e 03 · A2 (prazo seg 14/12)", fac:{
-    ter:[live(2)],
-    qui:[aula("arq",7), aula("arq",8), live(3)],
-    sab:[{id:"i-livro", nome:"Conceitos e Ambientação: aulas, vídeo e slide", disc:"intro",
+  {de:"2026-12-07", titulo:"Aulas 5 a 8 das duas · as 5 lives de PLN · A2 (prazo seg 14/12)", fac:{
+    seg:[aula("ia",5), aula("ia",6)],
+    ter:[aula("ia",7), aula("ia",8), live(2)],
+    qua:[aula("arq",5), aula("arq",6), live(3)],
+    qui:[aula("arq",7), aula("arq",8), live(4)],
+    sex:[{id:"arq-forum", nome:"Fórum: ler o tema e postar", disc:"arq", a:[["Postar", forum(4205657)]]},
+         {id:"ia-apostila", nome:"Apostila de Introdução à IA", disc:"ia", a:[["Abrir", url(4207702)], ["PDF", pdf(4207703)]]},
+         live(5)],
+    sab:[{id:"a2-ia", nome:"A2 — Atividade de Estudo 02 de IA", disc:"ia", prazo:"2026-12-14", a:[["Fazer", quiz(4207734)]]},
+         {id:"a2-arq", nome:"A2 — Atividade de Estudo 02 de Arquitetura", disc:"arq", prazo:"2026-12-14", a:[["Fazer", quiz(4205658)]]}],
+    dom:[{id:"i-agenda", nome:"Agenda semanal — horários das lives tira-dúvidas", disc:"intro", a:[["Abrir", url(3860238)]]},
+         {id:"i-trilha", nome:"Trilha de aprendizagem: 8 vídeos de 1 min — assista em sequência", disc:"intro", a:[["Assistir", noCurso(CURSO.intro, 3860249)]]},
+         {id:"i-slides", nome:"Slides de introdução ao curso", disc:"intro", a:[["Abrir PDF", pdf(3860235)]]}]
+  }},
+  {de:"2026-12-14", titulo:"Enquetes e as 4 provas — fechar até quinta 17/12 (prazo final: seg 21/12)", fac:{
+    seg:[{id:"i-livro", nome:"Conceitos e Ambientação: aulas, vídeo e slide", disc:"intro",
           a:[["Aulas", M+"/mod/book/view.php?id=3860244"], ["Vídeo", noCurso(CURSO.intro, 3860241)], ["Slide", pdf(3860242)]]},
          {id:"i-apostila", nome:"Apostila da disciplina", disc:"intro", a:[["Abrir", url(3860234)]]},
          {id:"i-apost2", nome:"Apostila Conceitos e Ambientação", disc:"intro", a:[["Abrir PDF", pdf(3860240)]]},
-         {id:"a2-ia", nome:"A2 — Atividade de Estudo 02 de IA", disc:"ia", prazo:"2026-12-14", a:[["Fazer", quiz(4207734)]]},
-         {id:"a2-arq", nome:"A2 — Atividade de Estudo 02 de Arquitetura", disc:"arq", prazo:"2026-12-14", a:[["Fazer", quiz(4205658)]]}]
-  }},
-  {de:"2026-12-14", titulo:"Enquetes e Provas (prazo final: segunda, 21/12)", fac:{
-    seg:[{id:"i-trilha", nome:"Trilha de aprendizagem: 8 vídeos de 1 min — assista em sequência", disc:"intro", a:[["Assistir", noCurso(CURSO.intro, 3860249)]]},
          {id:"i-forum", nome:"Fórum: ler o tema e postar", disc:"intro", a:[["Postar", forum(3860265)]]},
          {id:"p-regul", nome:"Regulamento das avaliações", disc:"pln", a:[["Abrir PDF", pdf(4445314)]]}],
     ter:[{id:"enq-ia", nome:"Enquete — sem ela a prova não abre", disc:"ia", a:[["Responder", enquete(4207735)]]},
-         {id:"prova-ia", nome:"Prova curricular (6 pontos)", disc:"ia", prazo:"2026-12-21", a:[["Fazer prova", quiz(4207736)]]},
-         {id:"enq-arq", nome:"Enquete — sem ela a prova não abre", disc:"arq", a:[["Responder", enquete(4205659)]]},
+         {id:"prova-ia", nome:"Prova curricular (6 pontos)", disc:"ia", prazo:"2026-12-21", a:[["Fazer prova", quiz(4207736)]]}],
+    qua:[{id:"enq-arq", nome:"Enquete — sem ela a prova não abre", disc:"arq", a:[["Responder", enquete(4205659)]]},
          {id:"prova-arq", nome:"Prova curricular (6 pontos)", disc:"arq", prazo:"2026-12-21", a:[["Fazer prova", quiz(4205660)]]}],
     qui:[{id:"enq-pln", nome:"Enquete — sem ela a prova não abre", disc:"pln", a:[["Responder", enquete(4445317)]]},
-         {id:"prova-pln", nome:"Prova curricular (10 pontos)", disc:"pln", prazo:"2026-12-21", a:[["Fazer prova", quiz(4445318)]]}],
-    sab:[{id:"enquete", nome:"Enquete — sem ela a prova não abre", disc:"intro", a:[["Responder", enquete(3860266)]]},
+         {id:"prova-pln", nome:"Prova curricular (10 pontos)", disc:"pln", prazo:"2026-12-21", a:[["Fazer prova", quiz(4445318)]]},
+         {id:"enquete", nome:"Enquete — sem ela a prova não abre", disc:"intro", a:[["Responder", enquete(3860266)]]},
          {id:"prova-intro", nome:"Prova curricular (10 pontos)", disc:"intro", prazo:"2026-12-21", a:[["Fazer prova", quiz(3860267)]]}]
   }}
 ];
-SEMANAS.forEach(function(s, i){ s.n = i+1; s.eng = ingles(i+1); });
+SEMANAS.forEach(function(s, i){ s.n = i+1; s.eng = ingles(i+1, s.engDias); });
 
 var PRAZOS = [
   {d:"2026-12-02", o:"Enviar as 2 APAs", ids:["apa-ia-env","apa-arq-env"]},
@@ -338,7 +338,7 @@ var PRAZOS = [
 
 var ORDEM = ["seg","ter","qua","qui","sex","sab","dom"];
 var NOME_DIA = {seg:"Segunda",ter:"Terça",qua:"Quarta",qui:"Quinta",sex:"Sexta",sab:"Sábado",dom:"Domingo"};
-var TEMPO = {fac:{seg:"1h", ter:"1h", qua:"1h", qui:"1h", sex:"1h", sab:"1h30"}, eng:{seg:"30 min", qua:"30 min", sex:"30 min", sab:"40 min"}};
+var TEMPO = {fac:{seg:"1h", ter:"1h", qua:"1h30", qui:"1h30", sex:"1h30", sab:"1h30", dom:"1h"}, eng:{seg:"30 min", ter:"30 min", qua:"30 min", qui:"30 min", sex:"30 min", sab:"40 min", dom:"40 min"}};
 
 /* o que fica sempre a mao de cada disciplina (secao DISCIPLINA VIGENTE do Moodle) */
 var MATERIAL = [
